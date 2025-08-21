@@ -2,21 +2,31 @@
 import sys
 import subprocess
 import os
-import argparse  # Import the argparse module
+import argparse
 
 # --- Dependency Installation ---
-required_packages = ['Flask', 'pyOpenSSL']
-# (Dependency installation code remains the same...)
-for package in required_packages:
+# Map the pip install name to the name used for importing
+required_packages = {
+    'Flask': 'flask',
+    'pyOpenSSL': 'OpenSSL'
+}
+
+print("Checking for required packages...")
+for install_name, import_name in required_packages.items():
     try:
-        __import__(package)
+        # Try to import the package by its import name
+        __import__(import_name)
     except ImportError:
-        print(f"'{package}' not found. Installing...")
+        # If import fails, install the package using its pip install name
+        print(f"'{install_name}' not found. Installing...")
         try:
-            subprocess.check_call([sys.executable, "-m", "pip", "install", package])
+            subprocess.check_call([sys.executable, "-m", "pip", "install", install_name])
         except subprocess.CalledProcessError as e:
-            print(f"Failed to install {package}. Please install it manually.", file=sys.stderr)
+            print(f"Failed to install {install_name}. Please install it manually.", file=sys.stderr)
             sys.exit(1)
+
+print("All packages are installed. Starting the Flask app...")
+# --- End of Installation ---
 
 from flask import Flask, send_from_directory, abort
 
@@ -37,14 +47,11 @@ def serve_files(path):
     return send_from_directory(SERVE_DIR, path)
 
 if __name__ == '__main__':
-    # 1. Set up the argument parser
     parser = argparse.ArgumentParser(description="Run a Flask file server with ad-hoc HTTPS.")
     parser.add_argument('--host', default='127.0.0.1', help='The host to bind to (default: 127.0.0.1)')
     parser.add_argument('--port', type=int, default=5000, help='The port to listen on (default: 5000)')
 
-    # 2. Parse the arguments from the command line
     args = parser.parse_args()
 
-    # 3. Use the arguments to run the app
     print(f"Starting server on https://{args.host}:{args.port}")
     app.run(host=args.host, port=args.port, ssl_context='adhoc')
