@@ -7,7 +7,7 @@
 ## Introduction: 
 The SiMa.ai Web Serial Console is a Web App that allows users to connect to the SiMa.ai Devkits via a Chromium-based browser which supports the [Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) API. It is self contained, meaning the serial console can be run from a Chromium-based web browser without installing any other dependencies!
 
-## Getting Started
+## Getting Started:
 1. Clone the repo: <br>
 <code>git clone git@bitbucket.org:sima-ai/apps-web-serial.git</code>
 
@@ -28,7 +28,7 @@ Ensure you are using a modern, Chromium-based web browser that supports the Web 
 
 ### 2. Connect Your Devkit
 
-Physically connect your SiMa.ai Devkit to your computer using a USB cable.
+Physically connect your SiMa.ai Devkit to your computer using a USB to Serial cable.
 
 ### 3. Launch the Console
 
