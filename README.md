@@ -12,10 +12,12 @@ The SiMa.ai Web Serial Console is a Web App that allows users to connect to the 
 <code>git clone git@bitbucket.org:sima-ai/apps-web-serial.git</code>
 
 2. Host the Web App: <br>
-<code>python -m http.server</code>
+<code>python app.py</code>
 
 3. Go the Web App to Get Started: <br>
-[http://127.0.0.1](http://127.0.0.1)
+[https://127.0.0.1:5000](https://127.0.0.1:5000)
+
+Alternatively, you can open <code>index.html</code> after cloning the repository if you want to run it locally on your machine.
 
 ## Usage: 
 ### 1. Browser Compatibility
