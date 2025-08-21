@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiMa.ai Serial Console</title>
+    <link rel="icon" type="image/png" href="./favicon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Xterm.js Files -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        #fullscreen-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+        #terminal-container {
+            height: 70vh; /* Adjusted height */
+            resize: vertical;
+            overflow: auto;
+            flex-grow: 1;
+            display: flex;
+        }
+        #terminal {
+            width: 100%;
+        }
+        .xterm .xterm-viewport {
+            width: 100% !important;
+        }
+        #fullscreen-wrapper:fullscreen {
+            padding: 1rem;
+        }
+    </style>
+    <script>
+        // This script block configures Tailwind CSS to use the 'class' strategy for dark mode.
+        // This is essential for the theme toggle button to work correctly.
+        tailwind.config = {
+            darkMode: 'class',
+        }
+
+        // Apply theme immediately from localStorage to prevent FOUC (Flash of Unstyled Content)
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 bg-white text-gray-900 dark:bg-gray-900 dark:text-white transition-colors duration-300">
+
+    <div class="w-full max-w-7xl bg-gray-100 dark:bg-gray-800 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+        
+        <!-- Not Supported Message -->
+        <div id="notSupported" class="hidden bg-red-100 dark:bg-red-900 border-l-4 border-red-500 text-red-700 dark:text-red-200 p-4 rounded-md" role="alert">
+            <h3 class="font-bold text-lg mb-2">Browser Not Supported</h3>
+            <p>This application requires the <strong>Web Serial API</strong>, which is not supported by your current browser.</p>
+            <p class="mt-2">For the best experience, please use a recent version of <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>.</p>
+        </div>
+
+        <!-- Main Application Wrapper -->
+        <div id="main-app">
+            <!-- Header -->
+            <div class="text-center">
+                <div class="flex justify-center items-center gap-4">
+                    <img src="./favicon.png" alt="SiMa.ai Favicon" class="h-8 w-8" onerror="this.onerror=null;this.src='https://placehold.co/32x32/FFFFFF/000000?text=S';">
+                    <h1 class="text-3xl font-bold text-cyan-600 dark:text-cyan-400">SiMa.ai Serial Console</h1>
+                    <img src="./favicon.png" alt="SiMa.ai Favicon" class="h-8 w-8" onerror="this.onerror=null;this.src='https://placehold.co/32x32/FFFFFF/000000?text=S';">
+                </div>
+                <p class="text-gray-600 dark:text-gray-400 mt-2">Connect and monitor your SiMa.ai Devkits directly from the browser.</p>
+            </div>
+
+            <!-- Wrapper for all interactive content -->
+            <div id="fullscreen-wrapper" class="bg-gray-100 dark:bg-gray-800 space-y-6 mt-6">
+                <!-- Terminal -->
+                <div id="terminal-container" class="w-full bg-white dark:bg-black rounded-lg border border-gray-300 dark:border-gray-700 p-2">
+                     <div id="terminal"></div>
+                </div>
+
+                <!-- Command Palette -->
+                <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                    <div class="flex justify-center items-center relative mb-3">
+                        <p class="text-center text-gray-500 dark:text-gray-400 text-sm uppercase tracking-wider">Controls & Commands</p>
+                        <button id="togglePaletteButton" class="absolute right-0 text-xs text-cyan-600 dark:text-cyan-400 hover:underline pr-2">[Hide]</button>
+                    </div>
+                    <div id="palette-buttons-container">
+                        <div class="flex flex-wrap gap-x-4 gap-y-2 justify-center items-center">
+                            <!-- Connection -->
+                            <button id="toggleConnectButton" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300">Connect</button>
+                            <button id="settingsButton" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Settings</button>
+                            
+                            <!-- Divider -->
+                            <div class="h-6 w-px bg-gray-300 dark:bg-gray-600"></div>
+
+                            <!-- Commands -->
+                            <button id="loginButton" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Login</button>
+                            <button id="networkingButton" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Networking</button>
+                            <button id="diskSpaceButton" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Disk Space</button>
+                            <button id="buildButton" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Build</button>
+                            <button id="logoutButton" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Logout</button>
+                            
+                            <!-- Divider -->
+                            <div class="h-6 w-px bg-gray-300 dark:bg-gray-600"></div>
+                            
+                            <!-- UI Controls -->
+                            <button id="clearLogButton" class="bg-red-800 hover:bg-red-900 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Clear</button>
+                            <button id="themeToggleButton" class="bg-gray-500 hover:bg-gray-600 text-white p-2 rounded-lg transition duration-300 flex items-center justify-center">
+                                <!-- Sun Icon -->
+                                <svg class="w-6 h-6 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                <!-- Moon Icon -->
+                                <svg class="w-6 h-6 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                            </button>
+                            <button id="fullscreenButton" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg transition duration-300 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden">
+        <div class="bg-gray-100 dark:bg-gray-800 rounded-2xl shadow-2xl p-8 space-y-6 w-full max-w-md">
+            <h2 class="text-2xl font-bold text-center text-cyan-600 dark:text-cyan-400">Connection Settings</h2>
+            <div>
+                <label for="baudRate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Baud Rate</label>
+                <select id="baudRate" class="w-full bg-gray-200 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <option>9600</option> <option>38400</option> <option>57600</option> <option selected>115200</option> <option>230400</option> <option>460800</option> <option>921600</option>
+                </select>
+            </div>
+            <div>
+                <label for="flowControl" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Flow Control</label>
+                <select id="flowControl" class="w-full bg-gray-200 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <option value="none" selected>None</option> <option value="hardware">Hardware</option>
+                </select>
+            </div>
+            <button id="closeSettingsButton" class="w-full mt-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Done</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Main UI Elements ---
+            const mainApp = document.getElementById('main-app');
+            const notSupported = document.getElementById('notSupported');
+            
+            // --- Compatibility Check ---
+            if (!('serial' in navigator)) {
+                mainApp.classList.add('hidden');
+                notSupported.classList.remove('hidden');
+                return; // Stop the script if not supported
+            }
+
+            const toggleConnectButton = document.getElementById('toggleConnectButton');
+            const fullscreenButton = document.getElementById('fullscreenButton');
+            const themeToggleButton = document.getElementById('themeToggleButton');
+            const fullscreenWrapper = document.getElementById('fullscreen-wrapper');
+            const terminalContainer = document.getElementById('terminal-container');
+            const terminalEl = document.getElementById('terminal');
+            
+            // --- Settings Modal Elements ---
+            const settingsButton = document.getElementById('settingsButton');
+            const settingsModal = document.getElementById('settingsModal');
+            const closeSettingsButton = document.getElementById('closeSettingsButton');
+            const baudRateSelect = document.getElementById('baudRate');
+            const flowControlSelect = document.getElementById('flowControl');
+
+            // --- Command Palette Button Elements ---
+            const clearLogButton = document.getElementById('clearLogButton');
+            const loginButton = document.getElementById('loginButton');
+            const networkingButton = document.getElementById('networkingButton');
+            const diskSpaceButton = document.getElementById('diskSpaceButton');
+            const buildButton = document.getElementById('buildButton');
+            const logoutButton = document.getElementById('logoutButton');
+            const togglePaletteButton = document.getElementById('togglePaletteButton');
+            const paletteButtonsContainer = document.getElementById('palette-buttons-container');
+
+            // --- Xterm.js Themes ---
+            const darkTheme = { background: '#000000', foreground: '#CCCCCC', cursor: '#CCCCCC' };
+            const lightTheme = { background: '#FFFFFF', foreground: '#333333', cursor: '#333333' };
+
+            // --- Xterm.js Initialization ---
+            const term = new Terminal({
+                cursorBlink: true,
+                convertEol: true,
+                fontFamily: 'Fira Code, monospace',
+                fontSize: 14,
+                theme: darkTheme // This will be updated by applyInitialTheme
+            });
+            const fitAddon = new FitAddon.FitAddon();
+            term.loadAddon(fitAddon);
+            term.open(terminalEl);
+            fitAddon.fit();
+            window.addEventListener('resize', () => fitAddon.fit());
+
+            // --- Web Serial State ---
+            let port;
+            let readLoopPromise;
+            let reader;
+            let writer;
+            let isConnected = false;
+            let isCheckingLogin = false;
+            let loginCheckBuffer = '';
+            let loginCheckTimeout;
+
+            // Function to update UI state
+            function updateUIForConnection(connected) {
+                isConnected = connected;
+                settingsButton.disabled = connected;
+                if (connected) {
+                    toggleConnectButton.textContent = 'Disconnect';
+                    toggleConnectButton.classList.remove('bg-cyan-600', 'hover:bg-cyan-700');
+                    toggleConnectButton.classList.add('bg-red-600', 'hover:bg-red-700');
+                } else {
+                    toggleConnectButton.textContent = 'Connect';
+                    toggleConnectButton.classList.remove('bg-red-600', 'hover:bg-red-700');
+                    toggleConnectButton.classList.add('bg-cyan-600', 'hover:bg-cyan-700');
+                }
+            }
+
+            // --- Xterm.js and Serial Port Integration ---
+            term.onData(async (data) => {
+                if (isConnected && writer) {
+                    try {
+                        const encoder = new TextEncoder();
+                        await writer.write(encoder.encode(data));
+                    } catch (error) {
+                        console.error('Write error:', error);
+                        term.write(`\r\n[SYSTEM] Write error: ${error.message}\r\n`);
+                    }
+                }
+            });
+
+            // Attempt to connect to a serial port
+            async function connect() {
+                if (isConnected) return;
+                try {
+                    port = await navigator.serial.requestPort();
+                    const openOptions = {
+                        baudRate: parseInt(baudRateSelect.value),
+                        flowControl: flowControlSelect.value,
+                    };
+                    await port.open(openOptions);
+                    writer = port.writable.getWriter();
+                    updateUIForConnection(true);
+                    term.write(`\r\n[SYSTEM] Connected successfully at ${openOptions.baudRate} baud.\r\n`);
+                    term.focus();
+                    
+                    readLoopPromise = listenForData();
+                    
+                    isCheckingLogin = true;
+                    loginCheckBuffer = '';
+                    term.write('[SYSTEM] Checking login status...\r\n');
+                    await writer.write(new TextEncoder().encode('\r'));
+                    
+                    loginCheckTimeout = setTimeout(() => {
+                        if (isCheckingLogin) {
+                            term.write('\r\n[SYSTEM] Login prompt not detected. Assuming logged in.\r\n');
+                            isCheckingLogin = false;
+                        }
+                    }, 1500);
+
+                } catch (error) {
+                    term.write(`\r\n[SYSTEM] Connection error: ${error.message}\r\n`);
+                    console.error('Connection error:', error);
+                    await cleanUp();
+                }
+            }
+            
+            async function cleanUp() {
+                clearTimeout(loginCheckTimeout);
+                isCheckingLogin = false;
+
+                if (reader) {
+                    try { await reader.cancel(); } catch (error) { console.error("Error cancelling reader:", error); }
+                }
+
+                if (writer) {
+                    try { await writer.close(); } catch (error) { console.error("Error closing writer:", error); }
+                }
+                
+                if (readLoopPromise) {
+                    await readLoopPromise;
+                }
+
+                if (port) {
+                    try { await port.close(); } catch (error) { console.error("Error closing port:", error); }
+                }
+                
+                port = null;
+                reader = null;
+                writer = null;
+                
+                updateUIForConnection(false);
+            }
+
+            async function disconnect() {
+                if (!isConnected) return;
+                term.write('\r\n[SYSTEM] Logging out and disconnecting...\r\n');
+                await sendCommand('logout');
+                await sleep(500);
+                await cleanUp();
+                term.write('[SYSTEM] Disconnected.\r\n');
+            }
+
+            async function listenForData() {
+                const textDecoder = new TextDecoder();
+                reader = port.readable.getReader();
+                try {
+                    while (true) {
+                        const { value, done } = await reader.read();
+                        if (done) break;
+                        const text = textDecoder.decode(value, { stream: true });
+                        
+                        if (isCheckingLogin) {
+                            loginCheckBuffer += text;
+                            if (loginCheckBuffer.includes('login:')) {
+                                term.write('\r\n[SYSTEM] Login prompt detected. Attempting auto-login...\r\n');
+                                isCheckingLogin = false;
+                                clearTimeout(loginCheckTimeout);
+                                (async () => {
+                                    await sendCommand('sima');
+                                    await sleep(500);
+                                    await sendCommand('edgeai');
+                                })();
+                            }
+                        }
+                        
+                        term.write(text);
+                    }
+                } catch (error) {
+                    console.log("Read loop has been canceled.", error);
+                } finally {
+                    if (reader) {
+                        reader.releaseLock();
+                    }
+                }
+            }
+
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            async function sendCommand(command) {
+                if (!isConnected || !writer) {
+                    term.write('\r\n[SYSTEM] Not connected. Cannot send command.\r\n');
+                    return;
+                }
+                try {
+                    const encoder = new TextEncoder();
+                    await writer.write(encoder.encode(command + '\r'));
+                } catch (error) {
+                    console.error('Command send error:', error);
+                    term.write(`\r\n[SYSTEM] Command send error: ${error.message}\r\n`);
+                }
+            }
+
+            // --- UI Event Listeners ---
+            toggleConnectButton.addEventListener('click', () => {
+                if (isConnected) {
+                    disconnect();
+                } else {
+                    connect();
+                }
+            });
+            
+            settingsButton.addEventListener('click', () => settingsModal.classList.remove('hidden'));
+            closeSettingsButton.addEventListener('click', () => settingsModal.classList.add('hidden'));
+            settingsModal.addEventListener('click', (e) => {
+                if (e.target === settingsModal) {
+                    settingsModal.classList.add('hidden');
+                }
+            });
+
+            fullscreenButton.addEventListener('click', () => {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                } else {
+                    fullscreenWrapper.requestFullscreen();
+                }
+            });
+
+            document.addEventListener('fullscreenchange', () => {
+                setTimeout(() => fitAddon.fit(), 100);
+            });
+            
+            // --- Theme Toggle ---
+            themeToggleButton.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                term.options.theme = isDark ? darkTheme : lightTheme;
+            });
+
+            function applyInitialTheme() {
+                const isDark = document.documentElement.classList.contains('dark');
+                term.options.theme = isDark ? darkTheme : lightTheme;
+            }
+
+            // --- Command Palette Event Listeners ---
+            clearLogButton.addEventListener('click', () => term.clear());
+            loginButton.addEventListener('click', async () => {
+                await sendCommand('sima');
+                await sleep(500);
+                await sendCommand('edgeai');
+            });
+            networkingButton.addEventListener('click', () => sendCommand('ifconfig'));
+            diskSpaceButton.addEventListener('click', () => sendCommand('df -h'));
+            buildButton.addEventListener('click', () => sendCommand('cat /etc/build'));
+            logoutButton.addEventListener('click', () => sendCommand('logout'));
+            togglePaletteButton.addEventListener('click', () => {
+                const isHidden = paletteButtonsContainer.classList.toggle('hidden');
+                togglePaletteButton.textContent = isHidden ? '[Show]' : '[Hide]';
+                setTimeout(() => fitAddon.fit(), 100);
+            });
+
+            async function autoConnect() {
+                const ports = await navigator.serial.getPorts();
+                if (ports.length > 0) {
+                    term.write('[SYSTEM] Previously approved device found.\r\n');
+                    term.write('[SYSTEM] Device ready. Click "Connect" to start session.\r\n');
+                }
+            }
+            
+            applyInitialTheme();
+            autoConnect();
+        });
+    </script>
+</body>
+</html>
