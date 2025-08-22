@@ -10,6 +10,7 @@
     <title>SiMa.ai Serial Console</title>
     <link rel="icon" type="image/png" href="./favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="shortcut icon" type="image/png" href="media/favicon.png" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Xterm.js Files -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css" />
@@ -121,6 +122,9 @@
                             <button id="fullscreenButton" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg transition duration-300 flex items-center justify-center">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5"></path></svg>
                             </button>
+                            <button id="helpButton" class="bg-gray-500 hover:bg-gray-600 text-white p-2 rounded-lg transition duration-300 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -147,6 +151,41 @@
             <button id="closeSettingsButton" class="w-full mt-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Done</button>
         </div>
     </div>
+    
+    <!-- Help Modal -->
+    <div id="helpModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden">
+        <div class="bg-gray-100 dark:bg-gray-800 rounded-2xl shadow-2xl p-8 space-y-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <h2 class="text-3xl font-bold text-center text-cyan-600 dark:text-cyan-400 mb-4">How to Use the Serial Console</h2>
+            
+            <div class="space-y-4 text-left">
+                <h3 class="text-xl font-semibold text-cyan-600 dark:text-cyan-400 mb-2 mt-4 border-b border-gray-300 dark:border-gray-600 pb-1">Getting Started</h3>
+                <ol class="list-decimal list-inside pl-4 space-y-2 text-gray-700 dark:text-gray-300">
+                    <li><strong>Use a Compatible Browser:</strong> This tool requires the Web Serial API, available in browsers like <strong class="font-semibold text-gray-800 dark:text-gray-200">Google Chrome</strong> and <strong class="font-semibold text-gray-800 dark:text-gray-200">Microsoft Edge</strong>.</li>
+                    <li><strong>Connect Your Devkit:</strong> Physically connect your SiMa.ai Devkit to your computer using a USB cable.</li>
+                </ol>
+
+                <h3 class="text-xl font-semibold text-cyan-600 dark:text-cyan-400 mb-2 mt-4 border-b border-gray-300 dark:border-gray-600 pb-1">Connecting to the Console</h3>
+                <ol class="list-decimal list-inside pl-4 space-y-2 text-gray-700 dark:text-gray-300">
+                    <li>Click the <strong>Connect</strong> button in the command palette.</li>
+                    <li>A browser pop-up will appear. Select the serial port for your Devkit (e.g., <code class="font-semibold bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded-md">ttyUSB0</code>, <code class="font-semibold bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded-md">COM3</code>) and click "Connect".</li>
+                    <li>The console will automatically press <strong>Enter</strong>. If a <code class="font-semibold bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded-md">login:</code> prompt appears, it will attempt to log you in.</li>
+                </ol>
+
+                <h3 class="text-xl font-semibold text-cyan-600 dark:text-cyan-400 mb-2 mt-4 border-b border-gray-300 dark:border-gray-600 pb-1">Using the Interface</h3>
+                <p class="text-gray-700 dark:text-gray-300">Once connected, you can interact with the device in two main ways:</p>
+                <ul class="list-disc list-inside pl-4 space-y-2 text-gray-700 dark:text-gray-300">
+                    <li><strong>Directly in the Terminal:</strong> Type any command into the terminal window and press <strong>Enter</strong> to execute it.</li>
+                    <li><strong>Command Palette:</strong> Use the buttons for quick access to common actions. They are grouped into Connection, Commands, and UI Controls.</li>
+                </ul>
+
+                <h3 class="text-xl font-semibold text-cyan-600 dark:text-cyan-400 mb-2 mt-4 border-b border-gray-300 dark:border-gray-600 pb-1">Disconnecting</h3>
+                <p class="text-gray-700 dark:text-gray-300">Click the <strong>Disconnect</strong> button. The console will automatically send a <code class="font-semibold bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded-md">logout</code> command to the device before closing the connection to ensure a clean session exit.</p>
+            </div>
+
+            <button id="closeHelpButton" class="w-full mt-6 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Got it!</button>
+        </div>
+    </div>
+
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -174,6 +213,11 @@
             const closeSettingsButton = document.getElementById('closeSettingsButton');
             const baudRateSelect = document.getElementById('baudRate');
             const flowControlSelect = document.getElementById('flowControl');
+            
+            // --- Help Modal Elements ---
+            const helpButton = document.getElementById('helpButton');
+            const helpModal = document.getElementById('helpModal');
+            const closeHelpButton = document.getElementById('closeHelpButton');
 
             // --- Command Palette Button Elements ---
             const clearLogButton = document.getElementById('clearLogButton');
@@ -381,6 +425,14 @@
                     settingsModal.classList.add('hidden');
                 }
             });
+            
+            helpButton.addEventListener('click', () => helpModal.classList.remove('hidden'));
+            closeHelpButton.addEventListener('click', () => helpModal.classList.add('hidden'));
+            helpModal.addEventListener('click', (e) => {
+                if (e.target === helpModal) {
+                    helpModal.classList.add('hidden');
+                }
+            });
 
             fullscreenButton.addEventListener('click', () => {
                 if (document.fullscreenElement) {
@@ -437,3 +489,4 @@
     </script>
 </body>
 </html>
+s
