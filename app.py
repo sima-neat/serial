@@ -3,6 +3,7 @@ import sys
 import subprocess
 import os
 import argparse
+import webbrowser
 
 # --- Dependency Installation ---
 # Map the pip install name to the name used for importing
@@ -53,5 +54,17 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
 
-    print(f"Starting server on https://{args.host}:{args.port}")
+    # --- Auto-launch Browser ---
+    URL = f"https://{args.host}:{args.port}"
+    print(f"Starting server on {URL}")
+    
+    try:
+        webbrowser.open_new_tab(URL)
+        print("Opening browser...")
+    except webbrowser.Error as e:
+        print(f"Could not open browser: {e}")
+        print("Please open the URL manually in your browser.")
+    # --- End of Auto-launch ---
+
     app.run(host=args.host, port=args.port, ssl_context='adhoc')
+
