@@ -9,7 +9,7 @@ import webbrowser
 # Map the pip install name to the name used for importing
 required_packages = {
     'Flask': 'flask',
-    'pyOpenSSL': 'OpenSSL'
+    'pyopenssl': 'OpenSSL'
 }
 
 print("Checking for required packages...")
