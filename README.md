@@ -9,7 +9,7 @@ The SiMa.ai Web Serial Console is a Web App that allows users to connect to the 
 
 ## Getting Started:
 1. Clone the repo: <br>
-<code>git clone git@bitbucket.org:sima-ai/apps-web-serial.git</code>
+<code>git clone https://github.com/sima-neat/serial</code>
 
 2. Host the Web App: <br>
 <code>python app.py</code>
