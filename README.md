@@ -8,6 +8,12 @@
 The SiMa.ai Web Serial Console is a Web App that allows users to connect to the SiMa.ai Devkits via a Chromium-based browser which supports the [Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) API. It is self contained, meaning the serial console can be run from a Chromium-based web browser without installing any other dependencies!
 
 ## Getting Started:
+> **Linux users — do this first!** Your account must be in the `dialout` group to access serial devices. Without it, the Devkit **will not appear in the Chrome/Edge serial port picker**, even though `lsusb`/`dmesg` show the adapter and `/dev/ttyUSB0` exists (it is owned `root:dialout`, mode `crw-rw----`). Run:
+> ```bash
+> sudo usermod -aG dialout $USER
+> ```
+> then **log out and back in (or reboot)** for the group change to take effect. Verify with `groups | grep dialout`. This step is not needed on macOS or Windows.
+
 1. Clone the repo: <br>
 <code>git clone https://github.com/sima-neat/serial</code>
 

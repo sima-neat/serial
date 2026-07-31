@@ -339,8 +339,15 @@
                 <h3 class="font-semibold text-gray-900 dark:text-white text-base mb-1">Getting Started</h3>
                 <ol class="list-decimal list-inside pl-2 space-y-1">
                     <li>Use <strong>Chrome</strong> or <strong>Edge</strong> — Web Serial API is required.</li>
+                    <li><strong>Linux only:</strong> add your user to the <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">dialout</code> group, or the Devkit will not appear in the port picker (see below).</li>
                     <li>Connect your SiMa.ai Devkit via USB.</li>
                 </ol>
+            </section>
+            <section>
+                <h3 class="font-semibold text-gray-900 dark:text-white text-base mb-1">Linux Prerequisite: <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">dialout</code> Group</h3>
+                <p>On Linux, serial devices such as <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">/dev/ttyUSB0</code> are owned by <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">root:dialout</code> with mode <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">crw-rw----</code>. If your account is not in the <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">dialout</code> group, the Devkit will <strong>not show up</strong> in the browser's port picker — even though <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">lsusb</code> and <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">dmesg</code> confirm the USB-to-Serial adapter was detected. Fix it once:</p>
+                <pre class="bg-gray-100 dark:bg-gray-700 rounded p-2 mt-1 overflow-x-auto"><code>sudo usermod -aG dialout $USER</code></pre>
+                <p class="mt-1">Then <strong>log out and back in (or reboot)</strong> — the group change does not apply to your existing session. Verify with <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">groups | grep dialout</code>. Not required on macOS or Windows.</p>
             </section>
             <section>
                 <h3 class="font-semibold text-gray-900 dark:text-white text-base mb-1">Connecting</h3>
