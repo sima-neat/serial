@@ -72,5 +72,18 @@ Once connected, you can interact with the device in several ways:
 
 * The application will automatically send a `logout` command to the device before closing the connection to ensure a clean session exit.
 
+## Styles
+
+The page loads its styles and scripts from this folder, not from CDNs. developer.sima.ai hosts this page under a Content-Security-Policy that blocks third-party scripts, so a CDN script would leave the page unstyled.
+
+* `tailwind.css` is a Tailwind CSS 3.4.17 build of the classes in `index.html`. After adding or changing Tailwind classes, rebuild it:
+
+  ```bash
+  printf '@tailwind base;@tailwind components;@tailwind utilities;' |
+    npx tailwindcss@3.4.17 -c tailwind.config.js -i - -o tailwind.css --minify
+  ```
+
+* `vendor/` holds xterm.js 5.3.0 (`xterm.js`, `xterm.css`) and xterm-addon-fit 0.8.0 (`xterm-addon-fit.js`), copied from their npm packages, with their MIT licenses.
+
 ## Support 
 For any questions/feature requests regarding the tool, reach out to Timothy Do ([timothy.do@sima.ai](mailto:timothy.do@sima.ai))

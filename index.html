@@ -5,11 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SiMa.ai Serial Console</title>
     <link rel="icon" type="image/png" href="./media/favicon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Styles and scripts are served from this folder, not from CDNs: sites
+         that host this page (developer.sima.ai) block third-party scripts with
+         a Content-Security-Policy. See README.md, "Styles". -->
+    <link rel="stylesheet" href="./tailwind.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+    <link rel="stylesheet" href="./vendor/xterm.css" />
+    <script src="./vendor/xterm.js"></script>
+    <script src="./vendor/xterm-addon-fit.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
 
@@ -133,7 +136,6 @@
         #palette-content-wrapper { overflow: hidden; }
     </style>
     <script>
-        tailwind.config = { darkMode: 'class' };
         if (localStorage.getItem('theme') === 'dark' ||
             (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
